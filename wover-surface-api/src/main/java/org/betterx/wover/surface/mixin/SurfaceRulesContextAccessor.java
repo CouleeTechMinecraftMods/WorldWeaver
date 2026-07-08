@@ -9,8 +9,7 @@ import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.RandomState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
-
-import java.util.function.Supplier;
+import org.spongepowered.asm.mixin.gen.Invoker;
 
 @Mixin(targets = "net.minecraft.world.level.levelgen.SurfaceRules$Context")
 public interface SurfaceRulesContextAccessor extends SurfaceRulesContext {
@@ -22,8 +21,10 @@ public interface SurfaceRulesContextAccessor extends SurfaceRulesContext {
     int getBlockZ();
     @Accessor("surfaceDepth")
     int getSurfaceDepth();
-    @Accessor("biome")
-    Supplier<Holder<Biome>> getBiome();
+    //In 26.2 the "biome" field is a lazily computed @Nullable Holder<Biome>;
+    //Context#getBiome() performs the lazy lookup, so invoke it instead of reading the field.
+    @Invoker("getBiome")
+    Holder<Biome> getBiomeHolder();
     @Accessor("chunk")
     ChunkAccess getChunk();
     @Accessor("noiseChunk")

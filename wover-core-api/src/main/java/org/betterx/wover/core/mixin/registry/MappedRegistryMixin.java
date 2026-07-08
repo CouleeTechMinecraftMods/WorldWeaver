@@ -59,7 +59,11 @@ public class MappedRegistryMixin implements CustomRegistryData {
         return Iterators.transform(filtered, (com.google.common.base.Function<Object, Object>) transformer);
     }
 
-    @Inject(method = "register", at = @At("HEAD"), cancellable = false)
+    @Inject(
+            method = "register(Lnet/minecraft/resources/ResourceKey;Ljava/lang/Object;Lnet/minecraft/core/RegistrationInfo;)Lnet/minecraft/core/Holder$Reference;",
+            at = @At("HEAD"),
+            cancellable = false
+    )
     public <T> void wover_register(
             ResourceKey<T> resourceKey,
             T value,

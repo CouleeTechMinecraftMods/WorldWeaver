@@ -6,8 +6,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.RandomState;
 
-import java.util.function.Supplier;
-
 /**
  * This interface is used to provide access to the surface rule context.
  */
@@ -38,11 +36,13 @@ public interface SurfaceRulesContext {
      */
     int getSurfaceDepth();
     /**
-     * Returns the biome for the evaluated block
+     * Returns the biome for the evaluated block.
+     * Since Minecraft 26.2 the biome is computed lazily on first access instead
+     * of being stored as a {@code Supplier}.
      *
-     * @return the biome
+     * @return the biome holder
      */
-    Supplier<Holder<Biome>> getBiome();
+    Holder<Biome> getBiomeHolder();
     /**
      * Returns the chunk for the evaluated block
      *

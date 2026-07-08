@@ -53,7 +53,12 @@ public class SurfaceRuleUtil {
 
         if (list.size() == 0) return List.of();
 
-        return List.of(SurfaceRules.ifTrue(SurfaceRules.isBiome(biomeKey), new SurfaceRules.SequenceRuleSource(list)));
+        // 26.2: SurfaceRules.isBiome requires a HolderGetter<Biome> to resolve the key
+        final Registry<Biome> biomes = WorldState.registryAccess().lookupOrThrow(Registries.BIOME);
+        return List.of(SurfaceRules.ifTrue(
+                SurfaceRules.isBiome(biomes, biomeKey),
+                new SurfaceRules.SequenceRuleSource(list)
+        ));
     }
 
     private static List<SurfaceRules.RuleSource> getRulesForBiomes(List<Optional<ResourceKey<Biome>>> biomes) {

@@ -3,6 +3,7 @@ package org.betterx.wover.tag.mixin;
 import org.betterx.wover.tag.impl.TagManagerImpl;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagLoader;
 
 import org.spongepowered.asm.mixin.Final;
@@ -28,6 +29,7 @@ public class TagLoaderMixin {
 
     @Inject(method = "load", at = @At("RETURN"), cancellable = true)
     private void wover_modifyTags(
+            ResourceManager resourceManager,
             CallbackInfoReturnable<Map<Identifier, List<TagLoader.EntryWithSource>>> cir
     ) {
         Map<Identifier, List<TagLoader.EntryWithSource>> tagsMap = cir.getReturnValue();

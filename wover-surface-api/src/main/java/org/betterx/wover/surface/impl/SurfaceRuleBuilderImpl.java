@@ -1,5 +1,6 @@
 package org.betterx.wover.surface.impl;
 
+import org.betterx.wover.state.api.WorldState;
 import org.betterx.wover.surface.api.AssignedSurfaceRule;
 import org.betterx.wover.surface.api.Conditions;
 import org.betterx.wover.surface.api.SurfaceRuleBuilder;
@@ -8,6 +9,8 @@ import org.betterx.wover.surface.api.conditions.NoiseCondition;
 import org.betterx.wover.util.PriorityLinkedList;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
@@ -311,7 +314,19 @@ public class SurfaceRuleBuilderImpl<T extends BaseSurfaceRuleBuilder<T>> impleme
     public SurfaceRules.RuleSource build() {
         SurfaceRules.RuleSource rule = getRuleSource();
         if (biomeKey != null) {
-            rule = SurfaceRules.ifTrue(SurfaceRules.isBiome(biomeKey), rule);
+            // 26.2: SurfaceRules.isBiome requires a HolderGetter<Biome> to resolve the key
+            RegistryAccess access = WorldState.allStageRegistryAccess();
+            if (access == null) access = WorldState.registryAccess();
+            if (access == null) {
+                throw new IllegalStateException(
+                        "Unable to resolve biome '" + biomeKey.identifier()
+                                + "' for surface rule: no registry access available yet"
+                );
+            }
+            rule = SurfaceRules.ifTrue(
+                    SurfaceRules.isBiome(access.lookupOrThrow(Registries.BIOME), biomeKey),
+                    rule
+            );
         }
         return rule;
     }

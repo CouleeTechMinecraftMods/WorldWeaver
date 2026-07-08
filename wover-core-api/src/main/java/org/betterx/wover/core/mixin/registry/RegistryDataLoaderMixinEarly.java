@@ -21,7 +21,7 @@ public class RegistryDataLoaderMixinEarly {
             CallbackInfoReturnable<String> info
     ) {
         if (DatapackRegistryBuilderImpl.isRegistered(resourceKey.identifier())) {
-            info.setReturnValue(info.getReturnValue());
+            info.setReturnValue(resourceKey.identifier().getPath());
         }
     }
 }

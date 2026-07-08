@@ -2,7 +2,7 @@ package org.betterx.wover.loot.api;
 
 import org.betterx.wover.tag.api.predefined.CommonItemTags;
 
-import net.minecraft.advancements.criterion.*;
+import net.minecraft.advancements.predicates.*;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -253,12 +253,12 @@ public class LootLookupProvider {
     ) {
         return vanillaBlockLoot.createSilkTouchDispatchTable(
                 withSilkTouch,
-                vanillaBlockLoot.applyExplosionCondition(
+                (LootPoolEntryContainer.Builder<?>) vanillaBlockLoot.applyExplosionCondition(
                         withSilkTouch,
                         LootItem.lootTableItem(withoutSilkTouch)
                                 .when(LootItemBlockStatePropertyCondition
                                         .hasBlockStateProperties(withSilkTouch)
-                                        .setProperties(net.minecraft.advancements.criterion.StatePropertiesPredicate.Builder
+                                        .setProperties(net.minecraft.advancements.predicates.StatePropertiesPredicate.Builder
                                                 .properties()
                                                 .hasProperty(property, comparable))
                                 )
@@ -280,7 +280,7 @@ public class LootLookupProvider {
                         .add(LootItem.lootTableItem(withSilkTouch)
                                      .when(LootItemBlockStatePropertyCondition
                                              .hasBlockStateProperties(withSilkTouch)
-                                             .setProperties(net.minecraft.advancements.criterion.StatePropertiesPredicate.Builder
+                                             .setProperties(net.minecraft.advancements.predicates.StatePropertiesPredicate.Builder
                                                      .properties()
                                                      .hasProperty(property, comparable))
                                      )

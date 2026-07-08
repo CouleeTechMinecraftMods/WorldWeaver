@@ -1,13 +1,6 @@
 package org.betterx.wover.core.mixin.registry;
 
-import org.betterx.wover.core.impl.registry.DatapackRegistryBuilderImpl;
-
-import com.mojang.serialization.Decoder;
-import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.RegistryDataLoader;
-import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.packs.resources.ResourceManager;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -17,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
-import java.util.Map;
 
 @Mixin(RegistryDataLoader.class)
 public class RegistryDataLoaderMixin {
@@ -32,17 +24,8 @@ public class RegistryDataLoaderMixin {
         // Intentionally no-op: avoid referencing split module classes from injected MC code in datagen/dev.
     }
 
-    @Inject(method = "loadContentsFromManager", at = @At("TAIL"), require = 0)
-    private static <E> void wover_bootstrap(
-            ResourceManager resourceManager,
-            RegistryOps.RegistryInfoLookup registryInfoLookup,
-            WritableRegistry<E> writableRegistry,
-            Decoder<E> decoder,
-            Map<ResourceKey<?>, Exception> map,
-            CallbackInfo ci
-    ) {
-        DatapackRegistryBuilderImpl.bootstrap(registryInfoLookup, writableRegistry.key(), writableRegistry);
-    }
+    //loadContentsFromManager was removed in 26.2 (registry loading was split into RegistryLoadTask
+    //subclasses); the bootstrap now happens in RegistryLoadTaskMixin#wover_bootstrapBeforeFreeze
 
     //we moved this over to the register Method in MappedRegistryMixin to catch all registered values, even those
     //that are registered at run time and not loaded from a datapack
