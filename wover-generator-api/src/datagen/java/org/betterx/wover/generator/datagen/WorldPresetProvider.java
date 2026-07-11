@@ -1,5 +1,6 @@
 package org.betterx.wover.generator.datagen;
 
+import org.betterx.wover.config.api.generator.GeneratorConfigs;
 import org.betterx.wover.core.api.ModCore;
 import org.betterx.wover.datagen.api.provider.WoverWorldPresetProvider;
 import org.betterx.wover.generator.api.biomesource.end.WoverEndConfig;
@@ -74,7 +75,7 @@ public class WorldPresetProvider extends WoverWorldPresetProvider {
         return buildPreset(
                 ctx.overworldStem,
                 ctx.netherContext, WoverNetherConfig.MINECRAFT_17,
-                ctx.endContext, WoverEndConfig.MINECRAFT_17
+                ctx.endStem, ctx.endContext, WoverEndConfig.MINECRAFT_17
         );
     }
 
@@ -94,7 +95,7 @@ public class WorldPresetProvider extends WoverWorldPresetProvider {
                         amplifiedBiomeGenerator
                 ),
                 amplifiedNetherContext, WoverNetherConfig.MINECRAFT_18_AMPLIFIED,
-                ctx.endContext, WoverEndConfig.MINECRAFT_20_AMPLIFIED
+                ctx.endStem, ctx.endContext, WoverEndConfig.MINECRAFT_20_AMPLIFIED
         );
     }
 
@@ -107,7 +108,7 @@ public class WorldPresetProvider extends WoverWorldPresetProvider {
                         largeBiomeGenerator
                 ),
                 ctx.netherContext, WoverNetherConfig.MINECRAFT_18_LARGE,
-                ctx.endContext, WoverEndConfig.MINECRAFT_20_LARGE
+                ctx.endStem, ctx.endContext, WoverEndConfig.MINECRAFT_20_LARGE
         );
     }
 
@@ -116,7 +117,7 @@ public class WorldPresetProvider extends WoverWorldPresetProvider {
         return buildPreset(
                 ctx.overworldStem,
                 ctx.netherContext, WoverNetherConfig.DEFAULT,
-                ctx.endContext, WoverEndConfig.DEFAULT
+                ctx.endStem, ctx.endContext, WoverEndConfig.DEFAULT
         );
     }
 
@@ -124,7 +125,7 @@ public class WorldPresetProvider extends WoverWorldPresetProvider {
         return buildPreset(
                 resolveFlatOverworld(ctx),
                 ctx.netherContext, WoverNetherConfig.DEFAULT,
-                ctx.endContext, WoverEndConfig.DEFAULT
+                ctx.endStem, ctx.endContext, WoverEndConfig.DEFAULT
         );
     }
 
@@ -144,11 +145,12 @@ public class WorldPresetProvider extends WoverWorldPresetProvider {
             LevelStem overworldStem,
             WorldPresetBootstrapContext.StemContext netherContext,
             WoverNetherConfig netherConfig,
+            LevelStem vanillaEndStem,
             WorldPresetBootstrapContext.StemContext endContext,
             WoverEndConfig endConfig
     ) {
         return WorldPresetManager.of(buildDimensionMap(
-                overworldStem, netherContext, netherConfig, endContext, endConfig
+                overworldStem, netherContext, netherConfig, vanillaEndStem, endContext, endConfig
         ));
     }
 
@@ -156,6 +158,7 @@ public class WorldPresetProvider extends WoverWorldPresetProvider {
             LevelStem overworldStem,
             WorldPresetBootstrapContext.StemContext netherContext,
             WoverNetherConfig netherConfig,
+            LevelStem vanillaEndStem,
             WorldPresetBootstrapContext.StemContext endContext,
             WoverEndConfig endConfig
     ) {
@@ -165,7 +168,9 @@ public class WorldPresetProvider extends WoverWorldPresetProvider {
                 LevelStem.NETHER,
                 WorldPresets.makeWoverNetherStem(netherContext, netherConfig),
                 LevelStem.END,
-                WorldPresets.makeWoverEndStem(endContext, endConfig)
+                GeneratorConfigs.GENERATOR.vanillaEndDimension.get()
+                        ? vanillaEndStem
+                        : WorldPresets.makeWoverEndStem(endContext, endConfig)
         );
     }
 }

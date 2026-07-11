@@ -1,5 +1,6 @@
 package org.betterx.wover.generator.impl.preset;
 
+import org.betterx.wover.config.api.generator.GeneratorConfigs;
 import org.betterx.wover.entrypoint.LibWoverWorldGenerator;
 import org.betterx.wover.generator.api.biomesource.end.WoverEndConfig;
 import org.betterx.wover.generator.api.biomesource.nether.WoverNetherConfig;
@@ -97,7 +98,7 @@ public class PresetRegistryImpl {
         return buildPreset(
                 ctx.overworldStem,
                 ctx.netherContext, WoverNetherConfig.MINECRAFT_17,
-                ctx.endContext, WoverEndConfig.MINECRAFT_17
+                ctx.endStem, ctx.endContext, WoverEndConfig.MINECRAFT_17
         );
     }
 
@@ -117,7 +118,7 @@ public class PresetRegistryImpl {
                         amplifiedBiomeGenerator
                 ),
                 amplifiedNetherContext, WoverNetherConfig.MINECRAFT_18_AMPLIFIED,
-                ctx.endContext, WoverEndConfig.MINECRAFT_20_AMPLIFIED
+                ctx.endStem, ctx.endContext, WoverEndConfig.MINECRAFT_20_AMPLIFIED
         );
     }
 
@@ -130,7 +131,7 @@ public class PresetRegistryImpl {
                         largeBiomeGenerator
                 ),
                 ctx.netherContext, WoverNetherConfig.MINECRAFT_18_LARGE,
-                ctx.endContext, WoverEndConfig.MINECRAFT_20_LARGE
+                ctx.endStem, ctx.endContext, WoverEndConfig.MINECRAFT_20_LARGE
         );
     }
 
@@ -138,7 +139,7 @@ public class PresetRegistryImpl {
         return buildPreset(
                 ctx.overworldStem,
                 ctx.netherContext, WoverNetherConfig.DEFAULT,
-                ctx.endContext, WoverEndConfig.DEFAULT
+                ctx.endStem, ctx.endContext, WoverEndConfig.DEFAULT
         );
     }
 
@@ -146,7 +147,7 @@ public class PresetRegistryImpl {
         return buildPreset(
                 resolveFlatOverworld(ctx),
                 ctx.netherContext, WoverNetherConfig.DEFAULT,
-                ctx.endContext, WoverEndConfig.DEFAULT
+                ctx.endStem, ctx.endContext, WoverEndConfig.DEFAULT
         );
     }
 
@@ -166,11 +167,12 @@ public class PresetRegistryImpl {
             LevelStem overworldStem,
             WorldPresetBootstrapContext.StemContext netherContext,
             WoverNetherConfig netherConfig,
+            LevelStem vanillaEndStem,
             WorldPresetBootstrapContext.StemContext endContext,
             WoverEndConfig endConfig
     ) {
         return WorldPresetManager.of(buildDimensionMap(
-                overworldStem, netherContext, netherConfig, endContext, endConfig
+                overworldStem, netherContext, netherConfig, vanillaEndStem, endContext, endConfig
         ));
     }
 
@@ -178,6 +180,7 @@ public class PresetRegistryImpl {
             LevelStem overworldStem,
             WorldPresetBootstrapContext.StemContext netherContext,
             WoverNetherConfig netherConfig,
+            LevelStem vanillaEndStem,
             WorldPresetBootstrapContext.StemContext endContext,
             WoverEndConfig endConfig
     ) {
@@ -187,8 +190,26 @@ public class PresetRegistryImpl {
                 LevelStem.NETHER,
                 WorldPresets.makeWoverNetherStem(netherContext, netherConfig),
                 LevelStem.END,
-                WorldPresets.makeWoverEndStem(endContext, endConfig)
+                makeEndStem(vanillaEndStem, endContext, endConfig)
         );
+    }
+
+    /**
+     * Returns the End stem that should be used in the wover world presets.
+     * <p>
+     * If the {@code vanilla_end_dimension} option (config/wover/generator.json) is
+     * enabled (the default), the unmodified vanilla End stem is used. Otherwise, a
+     * wover End stem (with the {@link WoverEndBiomeSource}) is created.
+     */
+    private static LevelStem makeEndStem(
+            LevelStem vanillaEndStem,
+            WorldPresetBootstrapContext.StemContext endContext,
+            WoverEndConfig endConfig
+    ) {
+        if (GeneratorConfigs.GENERATOR.vanillaEndDimension.get()) {
+            return vanillaEndStem;
+        }
+        return WorldPresets.makeWoverEndStem(endContext, endConfig);
     }
 
     @ApiStatus.Internal

@@ -2,6 +2,7 @@
   "description.config.wover.main.log.verbose": "Writes additional info into the log file. Usefull for debugging issues",
   "description.config.wover.main.server.force_default_world_preset": "When you create a new world on a server, the BetterX World Type will be selected by default. This can be changed in teh server-properties file.",
   "description.config.wover.client.general.prefere_modrinth": "Sometimes we present download links to updates. If you prefer those to link to Modrinth instead of CurseForge, you can enable this option.",
+  "description.config.wover.generator.generator.vanilla_end_dimension": "When enabled, the WorldWeaver world presets keep the unmodified vanilla End dimension instead of replacing it with the WorldWeaver End generator. The Nether is not affected. Applies to newly created worlds.",
   "title.config.group.wover.general": "General",
   "title.config.group.wover.loading": "World Loading and Creation",
   "title.config.group.wover.server": "Server Settings",
@@ -14,5 +15,6 @@
   "title.config.wover.main.log.verbose": "Verbose Logging",
   "title.config.wover.main.server.force_default_world_preset": "BetterX World Type as default for new server worlds",
   "title.config.wover.client.general.prefere_modrinth": "Link to Modrinth",
+  "title.config.wover.generator.generator.vanilla_end_dimension": "Use vanilla End dimension",
   "wover.mainmenu.title": "WorldWeaver Configuration"
 }

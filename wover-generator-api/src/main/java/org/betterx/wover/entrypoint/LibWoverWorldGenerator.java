@@ -1,6 +1,7 @@
 package org.betterx.wover.entrypoint;
 
 import org.betterx.wover.config.api.Configs;
+import org.betterx.wover.config.api.generator.GeneratorConfigs;
 import org.betterx.wover.core.api.ModCore;
 import org.betterx.wover.generator.api.preset.WorldPresets;
 import org.betterx.wover.generator.impl.biomesource.BiomeSourceManagerImpl;
@@ -24,6 +25,14 @@ public class LibWoverWorldGenerator {
 
     public LibWoverWorldGenerator(IEventBus modEventBus) {
         C.registerDatapackListener(modEventBus);
+
+        // Make sure the generator config (and its default values) is created/loaded
+        // early. It is read during the world-preset registry bootstrap (at world
+        // creation and in datagen), and this also materializes
+        // config/wover/generator.json on first launch.
+        GeneratorConfigs.GENERATOR.vanillaEndDimension.get();
+        GeneratorConfigs.GENERATOR.save();
+
         WorldPresetsManagerImpl.initialize();
 
         WoverWorldGeneratorDatagen datagen = new WoverWorldGeneratorDatagen();
